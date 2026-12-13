@@ -1,0 +1,36 @@
+name: Build APK
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project zip from latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.zip'
+          unzip -q *.zip
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build
+        run: |
+          cd Urdu_Designer_AndroidStudio_Project_OnlineShare
+          chmod +x setup-android.sh android/gradlew
+          ./setup-android.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urdu-designer-apk
+          path: Urdu_Designer_AndroidStudio_Project_OnlineShare/android/app/build/outputs/apk/debug/app-debug.apk
